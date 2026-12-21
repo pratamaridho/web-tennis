@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Web Turnamen Tenis
 
-## Getting Started
+Prototipe website klub tenis dengan alur turnamen dari awal sampai akhir: admin membuat turnamen, member mendaftar, admin menerima peserta, bagan pertandingan dibuat, skor diinput, lalu juara tampil di halaman publik. Dibuat untuk klien tertentu pada tahap prototype.
 
-First, run the development server:
+Spesifikasi lengkap ada di [`prd.md`](prd.md).
+
+## Fitur
+
+- **Empat peran:** pengunjung, member, admin komunitas, admin web.
+- **Akun:** daftar sendiri (langsung menjadi member), login dengan sesi cookie bertanda tangan, edit profil.
+- **Turnamen:** buat dan edit turnamen dengan format knockout atau round-robin, status Draft, Pendaftaran Dibuka, Berlangsung, Selesai.
+- **Pendaftaran:** member mendaftar, admin menerima atau menolak, dibatasi kuota dan satu kali per turnamen.
+- **Bagan dan skor:** generate bagan, input skor per pertandingan, pemenang maju otomatis.
+- **Konten:** berita klub dan manajemen member serta akun admin.
+
+Belum dikerjakan (lihat PRD, P1 dan P2): turnamen ganda, ranking, galeri, pembayaran online, booking lapangan, notifikasi.
+
+## Teknologi
+
+Next.js (App Router), React, TypeScript, Tailwind CSS 4, Prisma dengan PostgreSQL, bcryptjs untuk hash password.
+
+## Menjalankan
+
+Butuh Node.js dan PostgreSQL.
 
 ```bash
+npm install
+cp .env.example .env      # isi DATABASE_URL dan SESSION_SECRET
+npx prisma migrate dev    # buat tabel dari prisma/schema.prisma
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Pendaftaran lewat halaman daftar selalu menghasilkan role member. Belum ada skrip seed, jadi akun admin pertama dibuat dengan mendaftar lalu mengubah kolom `role` di tabel `users` menjadi `ADMIN_WEB` (misalnya lewat `npx prisma studio`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`SESSION_SECRET` wajib diisi di production. Tanpa itu, aplikasi menolak membuat sesi.
 
-## Learn More
+## Struktur
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+├── app/            # halaman dan route API (auth, tournaments, matches, news, admin, profile)
+├── components/     # komponen UI per area (admin, bracket, registration, profile)
+├── services/       # logika bisnis (turnamen, bagan, pendaftaran, auth)
+├── repositories/   # akses data Prisma
+├── models/ views/ context/ lib/
+prisma/schema.prisma
+prd.md              # spesifikasi produk
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Folder `Jakarta-Tennis-Championship-2026/` adalah prototipe tampilan terpisah (Vite) dan tidak dipakai oleh aplikasi utama. Folder `anti-slop/` berisi catatan audit desain.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Status
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Prototype. Belum ada tes otomatis dan belum ada skrip seed.

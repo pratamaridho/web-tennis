@@ -4,7 +4,14 @@ import { cookies } from 'next/headers';
 import { prisma } from './prisma';
 
 const SESSION_COOKIE_NAME = 'tennis_session';
-const SESSION_SECRET = process.env.SESSION_SECRET || 'tennis-club-super-secret-key-2026';
+function getSessionSecret(): string {
+  const secret = process.env.SESSION_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET wajib diisi di environment production');
+  }
+  return 'dev-only-secret-jangan-dipakai-di-production';
+}
 
 export interface SessionPayload {
   userId: string;
@@ -23,7 +30,7 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 
 export function signToken(payload: SessionPayload): string {
   const data = JSON.stringify({ ...payload, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
-  const hmac = crypto.createHmac('sha256', SESSION_SECRET);
+  const hmac = crypto.createHmac('sha256', getSessionSecret());
   hmac.update(data);
   const signature = hmac.digest('base64url');
   return `${Buffer.from(data).toString('base64url')}.${signature}`;
@@ -36,7 +43,7 @@ export function verifyToken(token: string): SessionPayload | null {
     const [encodedData, signature] = parts;
 
     const data = Buffer.from(encodedData, 'base64url').toString('utf8');
-    const hmac = crypto.createHmac('sha256', SESSION_SECRET);
+    const hmac = crypto.createHmac('sha256', getSessionSecret());
     hmac.update(data);
     const expectedSignature = hmac.digest('base64url');
 
